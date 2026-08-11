@@ -338,33 +338,74 @@ class PyTorchSTTBackend:
             # Load audio
             audio, _sr = load_audio(audio_path, sample_rate=16000)
 
+            # Whisper's encoder consumes a fixed 30s window, and the feature
+            # extractor pads/truncates to it by default. Anything past 30s
+            # would be silently dropped, so audio longer than one window goes
+            # through transformers' sequential long-form path instead, which
+            # decodes 30s segments in order and stitches them using predicted
+            # timestamps. Short clips keep the original single-pass path.
+            chunk_length_s = getattr(
+                self.processor.feature_extractor, "chunk_length", 30
+            )
+            duration_s = len(audio) / 16000
+            is_long_form = duration_s > chunk_length_s
+
             # Inference runs with the process's default HF_HUB_OFFLINE
             # state — forcing offline here (issue #462) broke online users
             # whose `get_decoder_prompt_ids` / tokenizer calls issue
             # legitimate metadata lookups.
-            # Process audio
-            inputs = self.processor(
-                audio,
-                sampling_rate=16000,
-                return_tensors="pt",
-            )
-            inputs = inputs.to(self.device)
-
-            # Generate transcription
-            # If language is provided, force it; otherwise let Whisper auto-detect
-            generate_kwargs = {}
-            if language:
-                forced_decoder_ids = self.processor.get_decoder_prompt_ids(
-                    language=language,
-                    task="transcribe",
+            if is_long_form:
+                logger.info(
+                    "Transcribing %.1fs of audio via long-form (>%ss)",
+                    duration_s,
+                    chunk_length_s,
                 )
-                generate_kwargs["forced_decoder_ids"] = forced_decoder_ids
-
-            with torch.no_grad():
-                predicted_ids = self.model.generate(
-                    inputs["input_features"],
-                    **generate_kwargs,
+                # truncation=False keeps the full mel spectrogram; generate()
+                # switches to long-form once it sees more than one window.
+                # return_timestamps is required for segment stitching.
+                inputs = self.processor(
+                    audio,
+                    sampling_rate=16000,
+                    return_tensors="pt",
+                    truncation=False,
+                    padding="longest",
+                    return_attention_mask=True,
                 )
+                inputs = inputs.to(self.device)
+
+                generate_kwargs = {"return_timestamps": True}
+                # forced_decoder_ids conflicts with long-form decoding; the
+                # language/task kwargs are the supported way to pin language.
+                if language:
+                    generate_kwargs["language"] = language
+                    generate_kwargs["task"] = "transcribe"
+
+                with torch.no_grad():
+                    predicted_ids = self.model.generate(**inputs, **generate_kwargs)
+            else:
+                # Process audio
+                inputs = self.processor(
+                    audio,
+                    sampling_rate=16000,
+                    return_tensors="pt",
+                )
+                inputs = inputs.to(self.device)
+
+                # Generate transcription
+                # If language is provided, force it; otherwise let Whisper auto-detect
+                generate_kwargs = {}
+                if language:
+                    forced_decoder_ids = self.processor.get_decoder_prompt_ids(
+                        language=language,
+                        task="transcribe",
+                    )
+                    generate_kwargs["forced_decoder_ids"] = forced_decoder_ids
+
+                with torch.no_grad():
+                    predicted_ids = self.model.generate(
+                        inputs["input_features"],
+                        **generate_kwargs,
+                    )
 
             # Decode
             transcription = self.processor.batch_decode(
