@@ -1536,6 +1536,14 @@ pub fn run() {
             let closing = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
             move |window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
+                // Only the main window drives app shutdown. The hidden dictate
+                // pill is a webview window too, and running the shutdown
+                // handshake for it would stop the server while the app is
+                // still open.
+                if window.label() != "main" {
+                    return;
+                }
+
                 // If we're already in the close flow, let it proceed
                 if closing.load(std::sync::atomic::Ordering::SeqCst) {
                     return;
@@ -1557,6 +1565,7 @@ pub fn run() {
                 // Set up listener for frontend response
                 let window_for_close = window.clone();
                 let closing_for_timeout = closing.clone();
+                let app_for_exit = window.app_handle().clone();
                 let (tx, mut rx) = mpsc::unbounded_channel::<()>();
 
                 let listener_id = window.listen("window-close-allowed", move |_| {
@@ -1575,6 +1584,14 @@ pub fn run() {
                     }
                     window_for_close.unlisten(listener_id);
                     closing_for_timeout.store(false, std::sync::atomic::Ordering::SeqCst);
+
+                    // Tauri only exits once every window is closed. The dictate
+                    // pill is never closed — `dictate:hide` just hides it and
+                    // parks it off-screen — so without an explicit exit the
+                    // process and its WebView2 host linger after the main
+                    // window is gone. RunEvent::Exit still runs, so the
+                    // keep-running / watchdog handling below is preserved.
+                    app_for_exit.exit(0);
                 });
             }
         }})
