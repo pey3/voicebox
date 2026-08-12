@@ -7,14 +7,57 @@
 
 ## [Unreleased]
 
-### Linux
+## [0.5.1] - 2026-08-11
 
-- **ROCm setup works on Linux AMD systems.** Docker ROCm builds now keep PyTorch
-  on the ROCm wheel index during dependency installation, so later installs do
-  not replace it with CUDA wheels. The ROCm compose overlay no longer assumes
-  Ubuntu render/video group IDs; the container joins the groups that own the GPU
-  device nodes at startup. Native Linux setup now picks ROCm wheels for AMD GPUs
-  and CUDA wheels for NVIDIA GPUs before installing backend dependencies.
+A maintenance release. Nothing here changes what Voicebox is — it collects three and a half months of fixes, GPU work and translations since the Capture release, plus two bugs caught while cutting this build.
+
+The theme is GPU coverage. AMD cards now work natively on Windows through ROCm rather than falling back to CPU, and the ROCm path on Linux was straightened out end to end — wheel selection, device permissions and environment handling all had separate problems that compounded into "it doesn't work".
+
+### GPU acceleration
+
+- **Native AMD ROCm acceleration on Windows.** ([#538](https://github.com/jamiepine/voicebox/pull/538))
+- **ROCm works end to end on Linux.** Docker ROCm builds keep PyTorch on the ROCm wheel index during dependency installation, so later installs no longer replace it with CUDA wheels. The compose overlay no longer assumes Ubuntu render/video group IDs — the container joins the groups that own the GPU device nodes at startup. Native setup picks ROCm wheels for AMD GPUs and CUDA wheels for NVIDIA GPUs before installing backend dependencies. ([#817](https://github.com/jamiepine/voicebox/pull/817), [#630](https://github.com/jamiepine/voicebox/pull/630))
+- **AMD GPUs are detected before `HSA_OVERRIDE_GFX_VERSION` is set**, and an empty override is unset before torch loads instead of confusing it. ([#785](https://github.com/jamiepine/voicebox/pull/785), [#864](https://github.com/jamiepine/voicebox/pull/864))
+- MIOpen stability environment variables in the ROCm compose overlay. ([#865](https://github.com/jamiepine/voicebox/pull/865))
+- CUDA downloads are no longer offered on platforms with no published build. ([#770](https://github.com/jamiepine/voicebox/pull/770))
+- GPU information can be read again — the justfile syntax error that broke detection is fixed. ([#669](https://github.com/jamiepine/voicebox/pull/669))
+
+### Languages
+
+Five new interface locales: French ([#802](https://github.com/jamiepine/voicebox/pull/802)), Spanish ([#798](https://github.com/jamiepine/voicebox/pull/798)), Brazilian Portuguese ([#810](https://github.com/jamiepine/voicebox/pull/810)), Italian ([#904](https://github.com/jamiepine/voicebox/pull/904)) and Korean ([#814](https://github.com/jamiepine/voicebox/pull/814)).
+
+### Dictation and transcription
+
+- **Audio longer than 30 seconds is now transcribed in full on Windows and Linux.** Whisper's feature extractor pads or truncates to a fixed 30-second window, so everything past the first 30 seconds of a capture was silently discarded — a 40-second recording returned a transcript that stopped mid-sentence. Longer audio now uses sequential long-form decoding, which processes 30-second segments in order and stitches them on predicted timestamps. Shorter clips are unchanged, and macOS was never affected. ([#1](https://github.com/pey3/voicebox/pull/1))
+- Uploads are transcoded to WAV before transcription, and the uploaded file extension is preserved. ([#957](https://github.com/jamiepine/voicebox/pull/957), [#903](https://github.com/jamiepine/voicebox/pull/903))
+- The macOS `fn` key can be bound to a chord. ([#950](https://github.com/jamiepine/voicebox/pull/950))
+- Auto-paste works in Electron apps — the Command flag is now set on the Cmd-down event. ([#952](https://github.com/jamiepine/voicebox/pull/952))
+- The dictate pill no longer crashes at startup on Linux. ([#906](https://github.com/jamiepine/voicebox/pull/906))
+- Runaway MLX Qwen audio chunks are fixed. ([#964](https://github.com/jamiepine/voicebox/pull/964))
+- `voicebox.speak` accepts a `model_size` parameter over MCP. ([#895](https://github.com/jamiepine/voicebox/pull/895))
+
+### Cloud
+
+- **"Log in with browser" device login.** ([#812](https://github.com/jamiepine/voicebox/pull/812))
+
+### Bug fixes
+
+- The app exits when its window is closed, instead of leaving the process and its WebView2 host running indefinitely. ([#1](https://github.com/pey3/voicebox/pull/1))
+- The `voicebox-mcp` shim sidecar is built on Windows. ([#794](https://github.com/jamiepine/voicebox/pull/794))
+- Failed generations return 404 rather than 500 when their audio is requested. ([#893](https://github.com/jamiepine/voicebox/pull/893))
+- Errored model downloads no longer report as still downloading. ([#926](https://github.com/jamiepine/voicebox/pull/926))
+- Export filenames are disambiguated with the generation id. ([#956](https://github.com/jamiepine/voicebox/pull/956))
+- Avatar upload is guarded against a missing filename. ([#954](https://github.com/jamiepine/voicebox/pull/954))
+- Naive-UTC timestamps parse consistently in `formatAbsoluteDate`. ([#953](https://github.com/jamiepine/voicebox/pull/953))
+- Selects in the floating generate box open upward instead of clipping. ([#936](https://github.com/jamiepine/voicebox/pull/936))
+- Voice sample validation works on Python 3.13. ([#853](https://github.com/jamiepine/voicebox/pull/853))
+- Kokoro gained its missing male Mandarin voices. ([#788](https://github.com/jamiepine/voicebox/pull/788))
+- Qwen3 LLM loads no longer trip the process-global offline guard. ([#924](https://github.com/jamiepine/voicebox/pull/924))
+- TADA voice-prompt encoding runs under `torch.inference_mode`. ([#955](https://github.com/jamiepine/voicebox/pull/955))
+- Story item counts are batched, eliminating an N+1 in `list_stories`. ([#663](https://github.com/jamiepine/voicebox/pull/663))
+- macOS-only `keyboard_layout` symbols are gated behind `cfg`. ([#831](https://github.com/jamiepine/voicebox/pull/831))
+- Apple Silicon setup installs `mlx-lm` and `mlx-audio`. ([#892](https://github.com/jamiepine/voicebox/pull/892))
+- Docker checkouts on Windows normalize CRLF line endings. ([#951](https://github.com/jamiepine/voicebox/pull/951))
 
 ## [0.5.0] - 2026-04-22
 
@@ -751,6 +794,8 @@ The first public release of Voicebox — an open-source voice synthesis studio p
 
 Tauri v2, React, TypeScript, Tailwind CSS, FastAPI, Qwen3-TTS, Whisper, SQLite
 
+[Unreleased]: https://github.com/pey3/voicebox/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/pey3/voicebox/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jamiepine/voicebox/compare/v0.4.5...v0.5.0
 [0.4.5]: https://github.com/jamiepine/voicebox/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/jamiepine/voicebox/compare/v0.4.3...v0.4.4
