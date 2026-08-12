@@ -135,6 +135,9 @@ export function CapturesPage() {
   const smartCleanup = settings?.smart_cleanup ?? true;
   const selfCorrection = settings?.self_correction ?? true;
   const preserveTechnical = settings?.preserve_technical ?? true;
+  const smartFormatting = settings?.smart_formatting ?? true;
+  const spokenCommands = settings?.spoken_commands ?? true;
+  const normalizeNumbers = settings?.normalize_numbers ?? true;
   const allowAutoPaste = settings?.allow_auto_paste ?? true;
   const defaultVoiceId = settings?.default_playback_voice_id ?? null;
   const hotkeyEnabled = settings?.hotkey_enabled ?? false;
@@ -449,6 +452,48 @@ export function CapturesPage() {
               id="preserveTechnical"
               checked={preserveTechnical}
               onCheckedChange={(v) => update({ preserve_technical: v })}
+              disabled={!autoRefine}
+            />
+          }
+        />
+
+        <SettingRow
+          title={t('settings.captures.refinement.smartFormatting.title')}
+          description={t('settings.captures.refinement.smartFormatting.description')}
+          htmlFor="smartFormatting"
+          action={
+            <Toggle
+              id="smartFormatting"
+              checked={smartFormatting}
+              onCheckedChange={(v) => update({ smart_formatting: v })}
+              disabled={!autoRefine}
+            />
+          }
+        />
+
+        <SettingRow
+          title={t('settings.captures.refinement.spokenCommands.title')}
+          description={t('settings.captures.refinement.spokenCommands.description')}
+          htmlFor="spokenCommands"
+          action={
+            <Toggle
+              id="spokenCommands"
+              checked={spokenCommands}
+              onCheckedChange={(v) => update({ spoken_commands: v })}
+              disabled={!autoRefine}
+            />
+          }
+        />
+
+        <SettingRow
+          title={t('settings.captures.refinement.normalizeNumbers.title')}
+          description={t('settings.captures.refinement.normalizeNumbers.description')}
+          htmlFor="normalizeNumbers"
+          action={
+            <Toggle
+              id="normalizeNumbers"
+              checked={normalizeNumbers}
+              onCheckedChange={(v) => update({ normalize_numbers: v })}
               disabled={!autoRefine}
             />
           }

@@ -562,10 +562,30 @@ mod win {
         }
     }
 
+    /// Normalize lone `\n` to `\r\n`, leaving existing `\r\n` alone.
+    ///
+    /// Refined transcripts can now contain real line breaks (markdown lists,
+    /// paragraph splits). Modern targets handle bare `\n`, but legacy Win32
+    /// EDIT/RichEdit controls render it as a single run-on line. Done here at
+    /// the point of writing the clipboard rather than in Python, so the text
+    /// shown in the UI and stored in SQLite stays `\n`-only.
+    pub fn to_crlf(s: &str) -> String {
+        let mut out = String::with_capacity(s.len());
+        let mut prev_cr = false;
+        for ch in s.chars() {
+            if ch == '\n' && !prev_cr {
+                out.push('\r');
+            }
+            prev_cr = ch == '\r';
+            out.push(ch);
+        }
+        out
+    }
+
     /// UTF-16 encode `s` with a trailing null code unit and push it as
     /// CF_UNICODETEXT.
     pub fn put_unicode_text(s: &str) -> Result<(), String> {
-        let mut utf16: Vec<u16> = s.encode_utf16().collect();
+        let mut utf16: Vec<u16> = to_crlf(s).encode_utf16().collect();
         utf16.push(0);
         let bytes: &[u8] = unsafe {
             std::slice::from_raw_parts(
@@ -715,4 +735,37 @@ pub fn write_text(_text: &str) -> Result<i64, String> {
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub fn restore_clipboard(_snapshot: &ClipboardSnapshot) -> Result<(), String> {
     Err("clipboard snapshot is not yet implemented on this platform".into())
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod tests {
+    use super::win::to_crlf;
+
+    #[test]
+    fn bare_newline_becomes_crlf() {
+        // Legacy Win32 EDIT controls render a lone \n as one run-on line,
+        // which is exactly what a pasted markdown list would hit.
+        assert_eq!(to_crlf("a\nb"), "a\r\nb");
+    }
+
+    #[test]
+    fn existing_crlf_is_left_alone() {
+        // Must not double up into \r\r\n.
+        assert_eq!(to_crlf("a\r\nb"), "a\r\nb");
+    }
+
+    #[test]
+    fn mixed_endings_normalize_to_crlf() {
+        assert_eq!(to_crlf("a\r\nb\nc"), "a\r\nb\r\nc");
+    }
+
+    #[test]
+    fn text_without_newlines_is_unchanged() {
+        assert_eq!(to_crlf("no breaks here"), "no breaks here");
+    }
+
+    #[test]
+    fn blank_line_between_paragraphs_survives() {
+        assert_eq!(to_crlf("p1\n\np2"), "p1\r\n\r\np2");
+    }
 }

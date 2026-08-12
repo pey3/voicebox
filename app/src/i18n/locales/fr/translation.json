@@ -740,6 +740,7 @@
       "general": "Général",
       "generation": "Génération",
       "captures": "Captures",
+      "vocabulary": "Vocabulaire",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "Journaux",
@@ -977,6 +978,18 @@
         "preserveTechnical": {
           "title": "Préserver les termes techniques",
           "description": "Gardez les identifiants de code, les noms de commandes et les acronymes exactement comme prononcés. Activez quand vous dictez dans une invite de code."
+        },
+        "smartFormatting": {
+          "title": "Mise en forme intelligente",
+          "description": "Transforme une énumération en liste à puces ou numérotée, et découpe les longues dictées en paragraphes."
+        },
+        "spokenCommands": {
+          "title": "Commandes de dictée",
+          "description": "Dites « à la ligne », « nouveau paragraphe » ou « ouvre la parenthèse » pour insérer une vraie mise en forme. Fonctionne en français et en anglais."
+        },
+        "normalizeNumbers": {
+          "title": "Nombres en chiffres",
+          "description": "Écrit les nombres dictés en chiffres — « version zéro virgule deux » devient v0.2, « quatre-vingt-dix-sept » devient 97."
         }
       },
       "playback": {
@@ -1027,6 +1040,35 @@
           "title": "Attention sur Windows",
           "body": "Le raccourci ne fonctionne pas lorsque Voicebox ou une application en mode administrateur est active. En cours d'amélioration."
         }
+      }
+    },
+    "vocabulary": {
+      "title": "Vocabulaire personnalisé",
+      "description": "Remplacements appliqués à chaque transcription affinée, après le modèle — votre liste a donc toujours le dernier mot. Pratique pour les noms propres, les noms de produits et la casse que la reconnaissance vocale se trompe.",
+      "add": {
+        "spokenLabel": "Entendu comme",
+        "spokenPlaceholder": "github",
+        "writtenLabel": "Écrire",
+        "writtenPlaceholder": "GitHub",
+        "languageLabel": "Langue",
+        "submit": "Ajouter",
+        "failed": "Impossible d'ajouter l'entrée"
+      },
+      "table": {
+        "spoken": "Entendu comme",
+        "written": "Écrire",
+        "language": "Langue",
+        "enabled": "Activé",
+        "remove": "Supprimer l'entrée",
+        "loading": "Chargement du vocabulaire…"
+      },
+      "empty": {
+        "title": "Aucun remplacement pour l'instant. Commencez par l'un de ceux-ci, ou ajoutez le vôtre ci-dessus."
+      },
+      "language": {
+        "all": "Toutes les langues",
+        "en": "Anglais",
+        "fr": "Français"
       }
     },
     "mcp": {

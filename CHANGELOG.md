@@ -7,6 +7,40 @@
 
 ## [Unreleased]
 
+Refinement stops being a cleanup pass and starts producing formatted text. Dictate a list and you get a list. Dictate an email address and you get an email address, not five words with "at" in the middle. The work splits along one line: everything deterministic — numbers, spoken punctuation, addresses, your own vocabulary — moved into Python where it is exact and costs nothing, while the two genuinely contextual jobs, deciding when speech is a list and where paragraphs belong, stayed with the model. All of it works in French as well as English.
+
+The prompt needed the largest change. Its base instructions forbade adding anything to the transcript, which a 0.6B model reads as forbidding line breaks and list markers too. Wording and layout are now separated explicitly: the speaker owns the words, the model owns the layout. The few-shot budget stays at seven pairs — the examples are selected per transcript instead of being one fixed set, so a list demonstration is only ever present when the transcript actually enumerates something. That turns out to be a far stronger guard against bulleting ordinary prose than any sentence in the prompt.
+
+### Formatting
+
+- **Markdown lists.** Speech that enumerates three or more parallel items becomes a bulleted or numbered list, with the lead-in sentence kept above it. Spoken ordinals ("first", "second", "premièrement") become the marker rather than surviving as words. Two items stay prose.
+- **Paragraph breaks.** Transcripts longer than about four sentences get a blank line where the subject changes, instead of arriving as one wall of text.
+- **Spoken formatting commands.** "new line", "new paragraph", "open paren" and the French equivalents — « à la ligne », « nouveau paragraphe », « ouvre la parenthèse » — insert real formatting. Determiner and preposition guards keep literal usage intact, so "a new line of code" is still prose.
+
+### Numbers and identifiers
+
+- **Spoken numbers are written as digits**, including the French forms that are genuinely hard to parse: "quatre-vingt-dix-sept" becomes 97, "soixante-quinze pour cent" becomes 75%. Articles are never digitised — "one more thing" and "j'ai deux chats" keep their words.
+- **Version numbers** collapse to their conventional form: "version zero point two" and « version zéro virgule deux » both become v0.2, with the French decimal comma converted only in that context and left alone in ordinary prose.
+- **Emails, URLs, file names, and paths** are reassembled from dictated punctuation — "ada dot lovelace at example dot com" becomes ada.lovelace@example.com, "github dot com slash acme" becomes github.com/acme. Candidates must terminate in a known TLD or file extension, so "c'est un bon point de vue" and "meet me at noon" are left alone.
+
+### Custom vocabulary
+
+- **A new Vocabulary settings screen.** Add replacements for the names, product names, and casing that speech-to-text keeps getting wrong. Entries can be scoped to a language or applied to all, toggled individually, and are applied after the model runs — so the list always wins over anything automated.
+
+### Under the hood
+
+- Refinement resolves the transcript's language before applying any language-dependent rule, and applies none at all when the result is neither English nor French. A Japanese dictation is never run through English rules.
+- French transcripts now get French few-shot demonstrations. They previously saw only English ones.
+- Generation headroom raised from 2048 to 4096 tokens, and a truncation guard falls back to the unrefined transcript when the model stops early — pasting half a sentence into an editor is worse than pasting an unpolished whole one.
+- The Windows clipboard writer normalises lone newlines to CRLF, so multi-line output renders correctly in legacy Win32 text controls.
+- Three new refinement toggles — smart formatting, spoken commands, and numbers as digits — all on by default, in all nine interface languages.
+- Refinement flags are now derived from the dataclass definition rather than seven hand-maintained lists, and each refined capture records the prompt version that produced it.
+
+### Bug fixes
+
+- The few-shot examples taught a contradictory number policy: one demonstrated "400k" while others produced "three pm" and "six am". The model had no coherent rule to generalise from. They now agree.
+- The refinement eval harness truncated the system prompt at 4000 characters to satisfy a request-model cap. The prompt is now larger than that, so the harness would have silently dropped the formatting rules and reported a pass while testing nothing. The cap was raised and the truncation removed.
+
 ## [0.5.1] - 2026-08-11
 
 A maintenance release. Nothing here changes what Voicebox is — it collects three and a half months of fixes, GPU work and translations since the Capture release, plus two bugs caught while cutting this build.

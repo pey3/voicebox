@@ -188,6 +188,9 @@ class RefinementFlagsModel(BaseModel):
     smart_cleanup: bool = True
     self_correction: bool = True
     preserve_technical: bool = True
+    smart_formatting: bool = True
+    spoken_commands: bool = True
+    normalize_numbers: bool = True
 
 
 class CaptureResponse(BaseModel):
@@ -197,6 +200,7 @@ class CaptureResponse(BaseModel):
     audio_path: str
     source: str
     language: Optional[str] = None
+    detected_language: Optional[str] = None
     duration_ms: Optional[int] = None
     transcript_raw: str
     transcript_refined: Optional[str] = None
@@ -255,6 +259,9 @@ class CaptureSettingsResponse(BaseModel):
     smart_cleanup: bool = True
     self_correction: bool = True
     preserve_technical: bool = True
+    smart_formatting: bool = True
+    spoken_commands: bool = True
+    normalize_numbers: bool = True
     allow_auto_paste: bool = True
     default_playback_voice_id: Optional[str] = None
     hotkey_enabled: bool = False
@@ -279,11 +286,48 @@ class CaptureSettingsUpdate(BaseModel):
     smart_cleanup: Optional[bool] = None
     self_correction: Optional[bool] = None
     preserve_technical: Optional[bool] = None
+    smart_formatting: Optional[bool] = None
+    spoken_commands: Optional[bool] = None
+    normalize_numbers: Optional[bool] = None
     allow_auto_paste: Optional[bool] = None
     default_playback_voice_id: Optional[str] = None
     hotkey_enabled: Optional[bool] = None
     chord_push_to_talk_keys: Optional[List[str]] = Field(default=None, min_length=1, max_length=6)
     chord_toggle_to_talk_keys: Optional[List[str]] = Field(default=None, min_length=1, max_length=6)
+
+
+class VocabularyEntryCreate(BaseModel):
+    """A new custom-vocabulary replacement."""
+
+    spoken: str = Field(min_length=1, max_length=200)
+    written: str = Field(min_length=1, max_length=200)
+    language: str = Field(default="all", pattern="^(all|en|fr)$")
+    sort_order: int = Field(default=100, ge=0, le=10000)
+
+
+class VocabularyEntryUpdate(BaseModel):
+    """Partial update — only the provided fields are written."""
+
+    spoken: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    written: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    language: Optional[str] = Field(default=None, pattern="^(all|en|fr)$")
+    enabled: Optional[bool] = None
+    sort_order: Optional[int] = Field(default=None, ge=0, le=10000)
+
+
+class VocabularyEntryResponse(BaseModel):
+    """Response model for a custom-vocabulary entry."""
+
+    id: str
+    spoken: str
+    written: str
+    language: str
+    enabled: bool
+    sort_order: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
 
 
 class GenerationSettingsResponse(BaseModel):
@@ -371,7 +415,10 @@ class LLMGenerateRequest(BaseModel):
     """Request model for LLM text generation."""
 
     prompt: str = Field(..., min_length=1, max_length=50000)
-    system: Optional[str] = Field(None, max_length=4000)
+    # 8000 rather than 4000: the full refinement prompt is ~5.2 kB with every
+    # flag on. At the old cap the eval harness silently truncated the last
+    # section off and reported a pass while testing nothing.
+    system: Optional[str] = Field(None, max_length=8000)
     model_size: Optional[str] = Field(default="0.6B", pattern="^(0\\.6B|1\\.7B|4B)$")
     max_tokens: int = Field(default=512, ge=1, le=4096)
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)

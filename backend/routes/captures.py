@@ -123,18 +123,13 @@ async def refine_capture_endpoint(
     db: Session = Depends(get_db),
 ):
     saved = settings_service.get_capture_settings(db)
+    # Field-driven on both sides, so a new flag needs no edit here. The
+    # all-or-nothing semantics are unchanged: sending `flags` at all means
+    # the saved settings are ignored entirely.
     if request.flags is not None:
-        flags = RefinementFlags(
-            smart_cleanup=request.flags.smart_cleanup,
-            self_correction=request.flags.self_correction,
-            preserve_technical=request.flags.preserve_technical,
-        )
+        flags = RefinementFlags.from_model(request.flags)
     else:
-        flags = RefinementFlags(
-            smart_cleanup=saved.smart_cleanup,
-            self_correction=saved.self_correction,
-            preserve_technical=saved.preserve_technical,
-        )
+        flags = RefinementFlags.from_settings_row(saved)
 
     resolved_model = request.model_size or saved.llm_model
 

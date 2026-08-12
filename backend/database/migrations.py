@@ -42,6 +42,7 @@ def run_migrations(engine) -> None:
     _migrate_effect_presets(engine, inspector, tables)
     _migrate_generation_versions(engine, inspector, tables)
     _migrate_capture_settings(engine, inspector, tables)
+    _migrate_captures(engine, inspector, tables)
     _migrate_mcp_bindings(engine, inspector, tables)
     _normalize_storage_paths(engine, tables)
 
@@ -243,6 +244,21 @@ def _migrate_capture_settings(engine, inspector, tables: set[str]) -> None:
             "hotkey_enabled BOOLEAN NOT NULL DEFAULT 0",
             "hotkey_enabled",
         )
+    # Refinement formatting flags. Default 1 so existing installs pick the
+    # new behaviour up on upgrade, matching the three flags that shipped in
+    # the original CREATE TABLE.
+    for flag in ("smart_formatting", "spoken_commands", "normalize_numbers"):
+        if flag not in columns:
+            _add_column(engine, "capture_settings", f"{flag} BOOLEAN NOT NULL DEFAULT 1", flag)
+
+
+def _migrate_captures(engine, inspector, tables: set[str]) -> None:
+    """Add the language refinement actually resolved, for reproducibility."""
+    if "captures" not in tables:
+        return
+    columns = _get_columns(inspector, "captures")
+    if "detected_language" not in columns:
+        _add_column(engine, "captures", "detected_language VARCHAR", "detected_language")
 
 
 def _migrate_mcp_bindings(engine, inspector, tables: set[str]) -> None:

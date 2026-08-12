@@ -53,6 +53,9 @@ import type {
   MCPClientBindingUpsert,
   CloudLoginStartResponse,
   CloudStatus,
+  VocabularyEntry,
+  VocabularyEntryCreate,
+  VocabularyEntryUpdate,
 } from './types';
 
 function formatErrorDetail(detail: unknown, fallback: string): string {
@@ -537,6 +540,37 @@ class ApiClient {
   async deleteMCPBinding(clientId: string): Promise<{ deleted: string }> {
     return this.request<{ deleted: string }>(
       `/mcp/bindings/${encodeURIComponent(clientId)}`,
+      { method: 'DELETE' },
+    );
+  }
+
+  // Custom vocabulary — user-defined replacements applied to refined text.
+  async listVocabulary(): Promise<VocabularyEntry[]> {
+    return this.request<VocabularyEntry[]>('/vocabulary');
+  }
+
+  async createVocabularyEntry(
+    data: VocabularyEntryCreate,
+  ): Promise<VocabularyEntry> {
+    return this.request<VocabularyEntry>('/vocabulary', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateVocabularyEntry(
+    entryId: string,
+    patch: VocabularyEntryUpdate,
+  ): Promise<VocabularyEntry> {
+    return this.request<VocabularyEntry>(
+      `/vocabulary/${encodeURIComponent(entryId)}`,
+      { method: 'PUT', body: JSON.stringify(patch) },
+    );
+  }
+
+  async deleteVocabularyEntry(entryId: string): Promise<{ deleted: string }> {
+    return this.request<{ deleted: string }>(
+      `/vocabulary/${encodeURIComponent(entryId)}`,
       { method: 'DELETE' },
     );
   }

@@ -12,6 +12,7 @@ import { MainEditor } from '@/components/MainEditor/MainEditor';
 import { ModelsTab } from '@/components/ModelsTab/ModelsTab';
 import { AboutPage } from '@/components/ServerTab/AboutPage';
 import { CapturesPage } from '@/components/ServerTab/CapturesPage';
+import { VocabularyPage } from '@/components/ServerTab/VocabularyPage';
 import { ChangelogPage } from '@/components/ServerTab/ChangelogPage';
 import { GeneralPage } from '@/components/ServerTab/GeneralPage';
 import { GenerationPage } from '@/components/ServerTab/GenerationPage';
@@ -160,6 +161,12 @@ const settingsCapturesRoute = createRoute({
   component: CapturesPage,
 });
 
+const settingsVocabularyRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: '/vocabulary',
+  component: VocabularyPage,
+});
+
 const settingsMCPRoute = createRoute({
   getParentRoute: () => settingsRoute,
   path: '/mcp',
@@ -211,6 +218,7 @@ const routeTree = rootRoute.addChildren([
     settingsGeneralRoute,
     settingsGenerationRoute,
     settingsCapturesRoute,
+    settingsVocabularyRoute,
     settingsMCPRoute,
     settingsGpuRoute,
     settingsLogsRoute,

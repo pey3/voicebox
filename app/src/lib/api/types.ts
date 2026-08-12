@@ -157,13 +157,46 @@ export interface RefinementFlags {
   smart_cleanup: boolean;
   self_correction: boolean;
   preserve_technical: boolean;
+  smart_formatting: boolean;
+  spoken_commands: boolean;
+  normalize_numbers: boolean;
 }
+
+/** Which language a vocabulary entry applies to. "all" also applies when
+ *  language detection came back unknown. */
+export type VocabularyLanguage = 'all' | 'en' | 'fr';
+
+export interface VocabularyEntry {
+  id: string;
+  /** What speech-to-text produces, e.g. "github". */
+  spoken: string;
+  /** What to write instead, e.g. "GitHub". */
+  written: string;
+  language: VocabularyLanguage;
+  enabled: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface VocabularyEntryCreate {
+  spoken: string;
+  written: string;
+  language?: VocabularyLanguage;
+  sort_order?: number;
+}
+
+export type VocabularyEntryUpdate = Partial<
+  Pick<VocabularyEntry, 'spoken' | 'written' | 'language' | 'enabled' | 'sort_order'>
+>;
 
 export interface CaptureResponse {
   id: string;
   audio_path: string;
   source: CaptureSource;
+  /** The language that was *requested*. Null when the setting is "auto". */
   language?: string | null;
+  /** The language refinement actually resolved and applied its rules for. */
+  detected_language?: string | null;
   duration_ms?: number | null;
   transcript_raw: string;
   transcript_refined?: string | null;
@@ -208,6 +241,9 @@ export interface CaptureSettings {
   smart_cleanup: boolean;
   self_correction: boolean;
   preserve_technical: boolean;
+  smart_formatting: boolean;
+  spoken_commands: boolean;
+  normalize_numbers: boolean;
   allow_auto_paste: boolean;
   default_playback_voice_id: string | null;
   /** Whether the global keyboard hotkey is armed. Off by default — turning

@@ -740,6 +740,7 @@
       "general": "General",
       "generation": "Generation",
       "captures": "Captures",
+      "vocabulary": "Vocabulary",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "Logs",
@@ -982,6 +983,18 @@
         "preserveTechnical": {
           "title": "Preserve technical terms",
           "description": "Keep code identifiers, command names, and acronyms exactly as spoken. Turn on when you dictate into a code prompt."
+        },
+        "smartFormatting": {
+          "title": "Smart formatting",
+          "description": "Turn enumerated speech into bulleted or numbered lists, and break long dictations into paragraphs."
+        },
+        "spokenCommands": {
+          "title": "Spoken commands",
+          "description": "Say \"new line\", \"new paragraph\", or \"open paren\" to insert real formatting. Works in English and French."
+        },
+        "normalizeNumbers": {
+          "title": "Numbers as digits",
+          "description": "Write spoken numbers as digits — \"version zero point two\" becomes v0.2, \"three pm\" becomes 3pm."
         }
       },
       "playback": {
@@ -1032,6 +1045,35 @@
           "title": "Heads-up on Windows",
           "body": "The shortcut won't fire while Voicebox itself or any app running as administrator is focused. Working on it."
         }
+      }
+    },
+    "vocabulary": {
+      "title": "Custom vocabulary",
+      "description": "Replacements applied to every refined transcript, after the model runs — so your list always wins. Useful for names, product names, and casing speech-to-text keeps getting wrong.",
+      "add": {
+        "spokenLabel": "Heard as",
+        "spokenPlaceholder": "github",
+        "writtenLabel": "Write as",
+        "writtenPlaceholder": "GitHub",
+        "languageLabel": "Language",
+        "submit": "Add",
+        "failed": "Could not add entry"
+      },
+      "table": {
+        "spoken": "Heard as",
+        "written": "Write as",
+        "language": "Language",
+        "enabled": "Enabled",
+        "remove": "Remove entry",
+        "loading": "Loading vocabulary…"
+      },
+      "empty": {
+        "title": "No replacements yet. Start with one of these, or add your own above."
+      },
+      "language": {
+        "all": "All languages",
+        "en": "English",
+        "fr": "French"
       }
     },
     "mcp": {

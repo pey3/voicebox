@@ -740,6 +740,7 @@
       "general": "常规",
       "generation": "生成",
       "captures": "捕获",
+      "vocabulary": "自定义词汇",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "日志",
@@ -977,6 +978,18 @@
         "preserveTechnical": {
           "title": "保留技术术语",
           "description": "完全按原样保留代码标识符、命令名称和缩写。在向代码提示词中听写时建议开启。"
+        },
+        "smartFormatting": {
+          "title": "智能排版",
+          "description": "将列举式口述转换为项目符号或编号列表，并将长篇口述拆分为段落。"
+        },
+        "spokenCommands": {
+          "title": "语音命令",
+          "description": "说“new line”“nouveau paragraphe”等即可插入真正的排版。支持英语和法语。"
+        },
+        "normalizeNumbers": {
+          "title": "数字使用阿拉伯数字",
+          "description": "将口述的数字写成阿拉伯数字——“version zero point two”会变成 v0.2。"
         }
       },
       "playback": {
@@ -1027,6 +1040,35 @@
           "title": "Windows 上的提示",
           "body": "当 Voicebox 自身或任何以管理员身份运行的应用处于焦点时,快捷键不会触发。我们正在解决这个问题。"
         }
+      }
+    },
+    "vocabulary": {
+      "title": "自定义词汇",
+      "description": "在模型处理之后应用于每一条精修文稿的替换规则，因此你的列表始终优先。适用于语音识别经常弄错的人名、产品名和大小写。",
+      "add": {
+        "spokenLabel": "识别为",
+        "spokenPlaceholder": "github",
+        "writtenLabel": "写作",
+        "writtenPlaceholder": "GitHub",
+        "languageLabel": "语言",
+        "submit": "添加",
+        "failed": "无法添加词条"
+      },
+      "table": {
+        "spoken": "识别为",
+        "written": "写作",
+        "language": "语言",
+        "enabled": "启用",
+        "remove": "删除词条",
+        "loading": "正在加载词汇…"
+      },
+      "empty": {
+        "title": "还没有替换规则。可以先从下面选一个，或在上方自行添加。"
+      },
+      "language": {
+        "all": "所有语言",
+        "en": "英语",
+        "fr": "法语"
       }
     },
     "mcp": {

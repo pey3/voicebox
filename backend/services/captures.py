@@ -21,7 +21,8 @@ from .. import config
 from ..database import Capture as DBCapture
 from ..models import CaptureResponse, RefinementFlagsModel
 from ..utils.audio import load_audio
-from .refinement import RefinementFlags, refine_transcript
+from . import vocabulary as vocabulary_service
+from .refinement import PROMPT_VERSION, RefinementFlags, refine_transcript
 from .transcribe import get_whisper_model
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,7 @@ def _to_response(row: DBCapture) -> CaptureResponse:
         audio_path=row.audio_path,
         source=row.source,
         language=row.language,
+        detected_language=row.detected_language,
         duration_ms=row.duration_ms,
         transcript_raw=row.transcript_raw or "",
         transcript_refined=row.transcript_refined,
@@ -191,15 +193,21 @@ async def refine_capture(
     if not row:
         return None
 
-    refined, llm_size = await refine_transcript(
+    refined, llm_size, detected = await refine_transcript(
         row.transcript_raw or "",
         flags,
         model_size=model_size,
+        language=row.language,
+        vocabulary=vocabulary_service.load_entries(db),
     )
 
     row.transcript_refined = refined
     row.llm_model = llm_size
-    row.refinement_flags = json.dumps(flags.to_dict())
+    row.detected_language = detected
+    # Stamp the prompt version alongside the flags: the flags alone no longer
+    # identify the prompt that produced this text. RefinementFlagsModel
+    # ignores the extra key when reading the blob back.
+    row.refinement_flags = json.dumps({**flags.to_dict(), "prompt_version": PROMPT_VERSION})
     db.commit()
     db.refresh(row)
     return _to_response(row)
@@ -230,6 +238,7 @@ async def retranscribe_capture(
     # Refined text is stale after a fresh STT pass — force a re-refine.
     row.transcript_refined = None
     row.llm_model = None
+    row.detected_language = None
     row.refinement_flags = None
     db.commit()
     db.refresh(row)

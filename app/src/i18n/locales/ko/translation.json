@@ -740,6 +740,7 @@
       "general": "일반",
       "generation": "생성",
       "captures": "캡처",
+      "vocabulary": "사용자 단어",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "로그",
@@ -977,6 +978,18 @@
         "preserveTechnical": {
           "title": "기술 용어 보존",
           "description": "코드 식별자, 명령 이름, 약어를 말한 그대로 유지합니다. 코드 프롬프트에 받아쓰기할 때 켜세요."
+        },
+        "smartFormatting": {
+          "title": "스마트 서식",
+          "description": "나열된 말을 글머리 기호나 번호 목록으로 바꾸고, 긴 구술을 문단으로 나눕니다."
+        },
+        "spokenCommands": {
+          "title": "음성 명령",
+          "description": "\"new line\", \"nouveau paragraphe\" 등을 말하면 실제 서식이 삽입됩니다. 영어와 프랑스어를 지원합니다."
+        },
+        "normalizeNumbers": {
+          "title": "숫자를 아라비아 숫자로",
+          "description": "구술한 숫자를 아라비아 숫자로 표기합니다. \"version zero point two\"는 v0.2가 됩니다."
         }
       },
       "playback": {
@@ -1027,6 +1040,35 @@
           "title": "Windows 참고사항",
           "body": "Voicebox 자체 또는 관리자 권한으로 실행 중인 앱이 포커스된 경우 단축키가 작동하지 않습니다. 개선 중입니다."
         }
+      }
+    },
+    "vocabulary": {
+      "title": "사용자 단어",
+      "description": "모델 처리 후 정제된 모든 전사에 적용되는 치환입니다. 따라서 이 목록이 항상 우선합니다. 음성 인식이 자주 틀리는 이름, 제품명, 대소문자에 유용합니다.",
+      "add": {
+        "spokenLabel": "인식된 말",
+        "spokenPlaceholder": "github",
+        "writtenLabel": "이렇게 표기",
+        "writtenPlaceholder": "GitHub",
+        "languageLabel": "언어",
+        "submit": "추가",
+        "failed": "항목을 추가하지 못했습니다"
+      },
+      "table": {
+        "spoken": "인식된 말",
+        "written": "이렇게 표기",
+        "language": "언어",
+        "enabled": "사용",
+        "remove": "항목 삭제",
+        "loading": "단어 목록 불러오는 중…"
+      },
+      "empty": {
+        "title": "아직 치환이 없습니다. 아래에서 고르거나 위에서 직접 추가하세요."
+      },
+      "language": {
+        "all": "모든 언어",
+        "en": "영어",
+        "fr": "프랑스어"
       }
     },
     "mcp": {

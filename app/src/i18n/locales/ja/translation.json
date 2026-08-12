@@ -740,6 +740,7 @@
       "general": "一般",
       "generation": "生成",
       "captures": "キャプチャ",
+      "vocabulary": "単語登録",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "ログ",
@@ -977,6 +978,18 @@
         "preserveTechnical": {
           "title": "専門用語を保持",
           "description": "コードの識別子、コマンド名、頭字語を発話どおりに保持します。コード入力欄にディクテーションするときに有効にしてください。"
+        },
+        "smartFormatting": {
+          "title": "スマート書式",
+          "description": "列挙された発話を箇条書きや番号付きリストに変換し、長い口述を段落に分割します。"
+        },
+        "spokenCommands": {
+          "title": "音声コマンド",
+          "description": "「new line」「nouveau paragraphe」などと言うと実際の書式が挿入されます。英語とフランス語に対応しています。"
+        },
+        "normalizeNumbers": {
+          "title": "数字を算用数字で表記",
+          "description": "口述された数字を算用数字で表記します。「version zero point two」は v0.2 になります。"
         }
       },
       "playback": {
@@ -1027,6 +1040,35 @@
           "title": "Windows での注意点",
           "body": "Voicebox 自体や管理者として実行中のアプリにフォーカスがあるあいだは、ショートカットが反応しません。現在対応中です。"
         }
+      }
+    },
+    "vocabulary": {
+      "title": "ユーザー辞書",
+      "description": "モデルの処理後に、整形後のすべての文字起こしへ適用される置換です。そのため常にこの一覧が優先されます。音声認識が誤りやすい人名・製品名・大文字小文字に便利です。",
+      "add": {
+        "spokenLabel": "認識される語",
+        "spokenPlaceholder": "github",
+        "writtenLabel": "置換後",
+        "writtenPlaceholder": "GitHub",
+        "languageLabel": "言語",
+        "submit": "追加",
+        "failed": "項目を追加できませんでした"
+      },
+      "table": {
+        "spoken": "認識される語",
+        "written": "置換後",
+        "language": "言語",
+        "enabled": "有効",
+        "remove": "項目を削除",
+        "loading": "辞書を読み込み中…"
+      },
+      "empty": {
+        "title": "まだ置換がありません。下記から選ぶか、上で追加してください。"
+      },
+      "language": {
+        "all": "すべての言語",
+        "en": "英語",
+        "fr": "フランス語"
       }
     },
     "mcp": {

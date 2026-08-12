@@ -202,6 +202,9 @@ class CaptureSettings(Base):
     smart_cleanup = Column(Boolean, nullable=False, default=True)
     self_correction = Column(Boolean, nullable=False, default=True)
     preserve_technical = Column(Boolean, nullable=False, default=True)
+    smart_formatting = Column(Boolean, nullable=False, default=True)
+    spoken_commands = Column(Boolean, nullable=False, default=True)
+    normalize_numbers = Column(Boolean, nullable=False, default=True)
     allow_auto_paste = Column(Boolean, nullable=False, default=True)
     default_playback_voice_id = Column(String, nullable=True)
     # Default OFF — opting in is what triggers the macOS Input Monitoring TCC
@@ -293,7 +296,12 @@ class Capture(Base):
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     audio_path = Column(String, nullable=False)
     source = Column(String, nullable=False, default="file")  # dictation | recording | file
+    # The language the user *asked* for. NULL when the setting is "auto",
+    # which is the default — see routes/captures.py.
     language = Column(String, nullable=True)
+    # The language refinement actually resolved and applied its rules for.
+    # Distinct from `language` above, which is a request, not an observation.
+    detected_language = Column(String, nullable=True)
     duration_ms = Column(Integer, nullable=True)
     transcript_raw = Column(Text, nullable=False, default="")
     transcript_refined = Column(Text, nullable=True)
@@ -301,3 +309,26 @@ class Capture(Base):
     llm_model = Column(String, nullable=True)
     refinement_flags = Column(Text, nullable=True)  # JSON blob
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class VocabularyEntry(Base):
+    """A user-defined replacement applied to refined transcripts.
+
+    Whisper reliably mis-renders proper nouns, product names, and casing
+    ("github" for "GitHub"). Rather than fight that in the prompt — where a
+    0.6B model would apply it inconsistently — the user's list is applied
+    deterministically, after the model, so it always wins.
+    """
+
+    __tablename__ = "vocabulary_entries"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    spoken = Column(String, nullable=False)  # what STT produces
+    written = Column(String, nullable=False)  # what to write instead
+    # "en" | "fr" | "all". Homographs and product names differ per language,
+    # and "all" still applies when language resolution came back unknown.
+    language = Column(String, nullable=False, default="all")
+    enabled = Column(Boolean, nullable=False, default=True)
+    sort_order = Column(Integer, nullable=False, default=100)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

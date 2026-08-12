@@ -740,6 +740,7 @@
       "general": "General",
       "generation": "Generación",
       "captures": "Capturas",
+      "vocabulary": "Vocabulario",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "Registros",
@@ -982,6 +983,18 @@
         "preserveTechnical": {
           "title": "Conservar términos técnicos",
           "description": "Mantén los identificadores de código, nombres de comandos y siglas exactamente como se dicen. Actívalo cuando dictes en un prompt de código."
+        },
+        "smartFormatting": {
+          "title": "Formato inteligente",
+          "description": "Convierte las enumeraciones en listas con viñetas o numeradas y divide los dictados largos en párrafos."
+        },
+        "spokenCommands": {
+          "title": "Comandos de dictado",
+          "description": "Di \"new line\", \"nouveau paragraphe\" o \"abrir paréntesis\" para insertar formato real. Funciona en inglés y francés."
+        },
+        "normalizeNumbers": {
+          "title": "Números como cifras",
+          "description": "Escribe los números dictados como cifras: \"version zero point two\" se convierte en v0.2."
         }
       },
       "playback": {
@@ -1032,6 +1045,35 @@
           "title": "Aviso en Windows",
           "body": "El atajo no se activará mientras Voicebox o cualquier app ejecutada como administrador esté en primer plano. Estamos en ello."
         }
+      }
+    },
+    "vocabulary": {
+      "title": "Vocabulario personalizado",
+      "description": "Reemplazos aplicados a cada transcripción refinada, después del modelo, así que tu lista siempre gana. Útil para nombres propios, nombres de productos y mayúsculas que el reconocimiento de voz falla.",
+      "add": {
+        "spokenLabel": "Se oye como",
+        "spokenPlaceholder": "github",
+        "writtenLabel": "Escribir como",
+        "writtenPlaceholder": "GitHub",
+        "languageLabel": "Idioma",
+        "submit": "Añadir",
+        "failed": "No se pudo añadir la entrada"
+      },
+      "table": {
+        "spoken": "Se oye como",
+        "written": "Escribir como",
+        "language": "Idioma",
+        "enabled": "Activado",
+        "remove": "Eliminar entrada",
+        "loading": "Cargando vocabulario…"
+      },
+      "empty": {
+        "title": "Aún no hay reemplazos. Empieza con uno de estos o añade el tuyo arriba."
+      },
+      "language": {
+        "all": "Todos los idiomas",
+        "en": "Inglés",
+        "fr": "Francés"
       }
     },
     "mcp": {

@@ -47,10 +47,16 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from backend.services.refinement import (  # noqa: E402
+    build_refinement_examples,
     build_refinement_prompt,
     collapse_repetitive_artifacts,
-    REFINEMENT_EXAMPLES,
     RefinementFlags,
+)
+from backend.services.text_normalization import (  # noqa: E402
+    apply_spoken_commands,
+    assemble_entities,
+    normalize_numbers,
+    resolve_language,
 )
 
 
@@ -345,31 +351,51 @@ def detect_backend_port(hint: Optional[int]) -> int:
 
 
 def refine_via_api(client: httpx.Client, port: int, system_prompt: str,
-                   raw: str, model_size: str) -> tuple[str, int]:
-    """Mirror the real ``refine_transcript`` path: deterministic pre-process
-    first, then LLM. We hit ``/llm/generate`` rather than the refinement
-    endpoint because that one takes a capture_id — the pre-process call
-    here keeps the test exercising the full production pipeline without
-    standing up a fake Capture row."""
+                   raw: str, model_size: str,
+                   flags: RefinementFlags | None = None) -> tuple[str, int]:
+    """Mirror the real ``refine_transcript`` path: deterministic pre-passes,
+    LLM, then the deterministic post-passes. We hit ``/llm/generate`` rather
+    than the refinement endpoint because that one takes a capture_id — doing
+    the passes here keeps the test exercising the full production pipeline
+    without standing up a fake Capture row.
+
+    This mirroring is load-bearing. If it drifts from ``refine_transcript``
+    the eval keeps reporting green while testing something that no longer
+    resembles production."""
+    flags = flags or RefinementFlags()
+
     cleaned = collapse_repetitive_artifacts(raw)
+    lang = resolve_language(cleaned, None)
+    if flags.spoken_commands:
+        cleaned = apply_spoken_commands(cleaned, lang)
+
     start = time.monotonic()
     resp = client.post(
         f"http://127.0.0.1:{port}/llm/generate",
         json={
             "prompt": cleaned,
-            "system": system_prompt[:4000],
+            # No truncation: LLMGenerateRequest.system allows 8000 chars and
+            # the full prompt is ~5.2 kB. Slicing it here silently removed
+            # the formatting rules and made this eval meaningless.
+            "system": system_prompt,
             "model_size": model_size,
             "max_tokens": 2048,
             "temperature": 0.2,
-            # Same few-shot pairs the refinement service uses — keeps the
-            # test exercising the full production prompt stack.
-            "examples": [[u, a] for u, a in REFINEMENT_EXAMPLES],
+            # Selected per-transcript exactly as production does, so the
+            # list demo is present only when the sample enumerates.
+            "examples": [[u, a] for u, a in build_refinement_examples(cleaned, flags, lang)],
         },
         timeout=180.0,
     )
     latency_ms = int((time.monotonic() - start) * 1000)
     resp.raise_for_status()
-    return resp.json().get("text", "").strip(), latency_ms
+
+    refined = resp.json().get("text", "").strip()
+    if flags.normalize_numbers:
+        refined = normalize_numbers(refined, lang)
+    if flags.preserve_technical:
+        refined = assemble_entities(refined, lang)
+    return refined, latency_ms
 
 
 def format_report(cards: list[Scorecard]) -> str:

@@ -740,6 +740,7 @@
       "general": "Generali",
       "generation": "Generazione",
       "captures": "Acquisizioni",
+      "vocabulary": "Vocabolario",
       "mcp": "MCP",
       "gpu": "GPU",
       "logs": "Log",
@@ -982,6 +983,18 @@
         "preserveTechnical": {
           "title": "Preserva i termini tecnici",
           "description": "Mantieni gli identificatori di codice, i nomi dei comandi e gli acronimi esattamente come vengono pronunciati. Attiva questa opzione quando detti all'interno di un prompt di codice."
+        },
+        "smartFormatting": {
+          "title": "Formattazione intelligente",
+          "description": "Trasforma gli elenchi parlati in liste puntate o numerate e divide le dettature lunghe in paragrafi."
+        },
+        "spokenCommands": {
+          "title": "Comandi di dettatura",
+          "description": "Di' \"new line\", \"nouveau paragraphe\" o \"apri parentesi\" per inserire una formattazione reale. Funziona in inglese e francese."
+        },
+        "normalizeNumbers": {
+          "title": "Numeri in cifre",
+          "description": "Scrive i numeri dettati in cifre: \"version zero point two\" diventa v0.2."
         }
       },
       "playback": {
@@ -1032,6 +1045,35 @@
           "title": "Attenzione su Windows",
           "body": "La scorciatoia non si attiverà mentre Voicebox stesso o qualsiasi applicazione eseguita come amministratore è in primo piano. Ci stiamo lavorando."
         }
+      }
+    },
+    "vocabulary": {
+      "title": "Vocabolario personalizzato",
+      "description": "Sostituzioni applicate a ogni trascrizione rifinita, dopo il modello — così il tuo elenco ha sempre la meglio. Utile per nomi propri, nomi di prodotti e maiuscole che il riconoscimento vocale sbaglia.",
+      "add": {
+        "spokenLabel": "Sentito come",
+        "spokenPlaceholder": "github",
+        "writtenLabel": "Scrivi come",
+        "writtenPlaceholder": "GitHub",
+        "languageLabel": "Lingua",
+        "submit": "Aggiungi",
+        "failed": "Impossibile aggiungere la voce"
+      },
+      "table": {
+        "spoken": "Sentito come",
+        "written": "Scrivi come",
+        "language": "Lingua",
+        "enabled": "Attivo",
+        "remove": "Rimuovi voce",
+        "loading": "Caricamento vocabolario…"
+      },
+      "empty": {
+        "title": "Ancora nessuna sostituzione. Inizia con una di queste o aggiungi la tua sopra."
+      },
+      "language": {
+        "all": "Tutte le lingue",
+        "en": "Inglese",
+        "fr": "Francese"
       }
     },
     "mcp": {
