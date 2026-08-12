@@ -2,22 +2,51 @@
 
 Notes for agents working in this repo. Everything here was learned by hitting it.
 
+## Check `.agents/skills/` first
+
+This repo ships its own skills. Read the relevant `SKILL.md` before doing any of
+these by hand — they encode conventions you will not infer from the code:
+
+| Skill | Use for |
+| --- | --- |
+| `release-bump` | Finalizing a release: changelog stamp, version bump, commit and tag |
+| `draft-release-notes` | Writing the `[Unreleased]` changelog section |
+| `add-tts-engine` | Adding a new TTS backend |
+| `triage-prs` | Triaging incoming pull requests |
+
 ## Version management
 
-The desktop app reads its version from **four independent files**. They must all
-agree. A partial bump does not merely display the wrong number — it silently
-disables GPU acceleration.
+**Never hand-edit version strings.** Eight files carry the version, and
+`.bumpversion.cfg` already lists all of them. Use the tooling:
 
-| File | Field | Drives |
-| --- | --- | --- |
-| `tauri/src-tauri/tauri.conf.json` | `version` | Installer filenames, Windows uninstall registry entry, `app.config().version` in Rust |
-| `tauri/src-tauri/Cargo.toml` | `version` | The exe's PE `FileVersion`/`ProductVersion`, and `@tauri-apps/api`'s `getVersion()` — i.e. the **Settings page** |
-| `app/package.json` | `version` | Imported directly by `app/src/components/Sidebar.tsx` — the **sidebar footer** |
-| `backend/__init__.py` | `__version__` | What the sidecar prints for `--version`, and the GitHub release tag used to download GPU backends |
+```bash
+bumpversion --allow-dirty <patch|minor|major>
+```
 
-Bumping `tauri.conf.json` alone is the obvious mistake: the installer and
-registry say the new version while both places the user actually looks still
-show the old one.
+To ship a release, use the `release-bump` skill in `.agents/skills/` — it stamps
+the changelog, runs `bumpversion`, and creates the commit and tag. There is also
+`draft-release-notes` for the changelog itself. **Check `.agents/skills/` before
+writing release or version logic by hand.**
+
+If you do edit versions manually, `.bumpversion.cfg`'s `current_version` goes
+stale and the next `bumpversion` run fails, because its search strings still
+reference the old version. Editing a few files by hand and leaving the rest is
+worse than not bumping at all.
+
+### Why it matters beyond cosmetics
+
+Four of the tracked files are consumed at runtime, in places that are easy to
+miss because they surface in different parts of the UI:
+
+| File | Drives |
+| --- | --- |
+| `tauri/src-tauri/tauri.conf.json` | Installer filenames, Windows uninstall registry entry, `app.config().version` in Rust |
+| `tauri/src-tauri/Cargo.toml` | The exe's PE `FileVersion`/`ProductVersion`, and `@tauri-apps/api`'s `getVersion()` — the **Settings page** |
+| `app/package.json` | Imported by `app/src/components/Sidebar.tsx` — the **sidebar footer** |
+| `backend/__init__.py` | What the sidecar prints for `--version`, and the GitHub release tag for GPU backend downloads |
+
+A partial bump therefore does not merely display the wrong number in one corner
+— it silently disables GPU acceleration (see below).
 
 ### `backend/__init__.py` is load-bearing, not cosmetic
 
@@ -53,7 +82,8 @@ fails the bundle step; use plain `MAJOR.MINOR.PATCH`.
 
 ### Verifying a bump
 
-All four files agree, then confirm at runtime — start the app and check:
+`bumpversion` keeps the files in sync, but the GPU gate is a runtime check, so
+confirm it there too — start the app and check:
 
 ```bash
 curl http://127.0.0.1:17493/health
